@@ -1,0 +1,67 @@
+# slam_toolbox.yaml
+# Async SLAM Toolbox configuration for YDLidar X4 on real ARM hardware
+#
+# FIX: map_start_at_dock: true
+#   Without this, slam_toolbox does NOT broadcast the map→odom TF until it
+#   has processed enough scans to close a loop. On a stationary robot (or
+#   one that hasn't moved far), this can take minutes, which causes:
+#     - planner_server: "Timed out waiting for transform from base_link to map"
+#     - controller_server: same error for local costmap
+#   With map_start_at_dock: true, slam_toolbox publishes map→odom at identity
+#   as soon as the first scan arrives, so Nav2 can start cleanly.
+
+slam_toolbox:
+  ros__parameters:
+
+    # ── Basic setup ────────────────────────────────────────────────────────
+    use_sim_time:         false
+    solver_plugin:        solver_plugins::CeresSolver
+
+    # ── Sensor ─────────────────────────────────────────────────────────────
+    scan_topic:           /scan
+    odom_frame:           odom
+    map_frame:            map
+    base_frame:           base_link
+
+    # ── FIX: publish map→odom at identity immediately on first scan ────────
+    # This prevents the "Invalid frame ID map" errors in Nav2 costmaps.
+    map_start_at_dock:    true
+
+    # ── Mode ───────────────────────────────────────────────────────────────
+    mode:                 mapping    # or 'localization' once you have a saved map
+
+    # ── Performance (tuned for ARM / low-power hardware) ──────────────────
+    # Reduce update rates so SLAM doesn't starve the ROS executor on ARM.
+    map_update_interval:  2.0        # seconds between full map publishes
+    resolution:           0.05       # metres per cell (5 cm — good for X4 range)
+    max_laser_range:      8.0        # X4 max reliable range in metres
+
+    # Throttle scan processing — async mode queues scans; at 7 Hz X4 output,
+    # processing every scan on ARM would peg the CPU. Process every 2nd scan.
+    minimum_time_interval: 0.15      # skip scans arriving faster than 150 ms
+
+    # ── Loop closure ──────────────────────────────────────────────────────
+    loop_search_maximum_distance: 3.0
+    do_loop_closing:      true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine:   0.45
+
+    # ── Scan matching ─────────────────────────────────────────────────────
+    distance_variance_penalty:       0.5
+    angle_variance_penalty:          1.0
+    fine_search_angle_offset:        0.00349
+    coarse_search_angle_offset:      0.349
+    coarse_angle_resolution:         0.0349
+    minimum_angle_penalty:           0.9
+    minimum_distance_penalty:        0.5
+    use_response_expansion:          true
+
+    # ── Ceres solver ──────────────────────────────────────────────────────
+    ceres_linear_solver:  SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type:    TRADITIONAL_DOGLEG
+    ceres_loss_function:  None
+    autostart:            true
