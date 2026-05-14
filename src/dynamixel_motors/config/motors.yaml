@@ -23,7 +23,7 @@ dynamixel_node:
     servo_ids: [1, 2]          # slave1=left (FL+RL), slave2=right (FR+RR)
 
     # ── Timing ─────────────────────────────────────────────────────────────
-    read_rate:  5.0            # Hz — was 10.0, lowered to fix STALE feedback
+    read_rate:  3.0            # Hz — was 10.0, lowered to fix STALE feedback
                                # on 115200-baud half-duplex RS-485
     write_rate: 20.0           # Hz — write at 20 Hz; reads interleave cleanly
 
@@ -31,7 +31,7 @@ dynamixel_node:
     operating_mode: 1          # 1 = velocity mode
 
     # ── Motor geometry ─────────────────────────────────────────────────────
-    wheel_radius:    0.033     # metres
+    wheel_radius:    0.0325     # metres
     wheel_base:      0.23      # metres (track width)
 
     # ── Direction signs ────────────────────────────────────────────────────

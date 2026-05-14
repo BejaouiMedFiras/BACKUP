@@ -12,23 +12,19 @@ uint8   operating_mode   # 1=VEL 3=POS 4=EXTPOS 5=CURRPOS 16=PWM
 bool    torque_enabled
 
 # ── Mesures moteur A (avant) ─────────────────────────────────────────
-float32 present_position      # [degrés]
 float32 present_velocity      # [tr/min]  moteur A — CT_NOW_VEL  (128)
+float32 present_velocity_b    # [tr/min]  moteur B — CT_NOW_VEL_B (132)
+float32 present_current_b     # [mA]      moteur B (futur)
 float32 present_current       # [mA]
-float32 present_pwm           # [%]
 float32 present_voltage       # [V]
 uint8   present_temperature   # [°C]
 
 # ── Mesures moteur B (arrière) ───────────────────────────────────────
-float32 present_velocity_b    # [tr/min]  moteur B — CT_NOW_VEL_B (132)
-float32 present_current_b     # [mA]      moteur B (futur)
-
+int32 present_encoder_a   # raw quadrature counts motor A
+int32 present_encoder_b   # raw quadrature counts motor B
 # ── Valeurs de consigne courantes ────────────────────────────────────
-float32 goal_position
 float32 goal_velocity         # [tr/min]  moteur A
 float32 goal_velocity_b       # [tr/min]  moteur B
-float32 goal_current
-float32 goal_pwm
 
 # ── Alarmes / erreurs ────────────────────────────────────────────────
 uint8   hardware_error        # 0 = OK

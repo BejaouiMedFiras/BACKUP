@@ -186,13 +186,20 @@ def launch_setup(context):
     )
 
     # 2. LiDAR YDLIDAR → /scan  (frame_id doit correspondre au URDF : laser_frame)
-    ydlidar = Node(
-        package='ydlidar_ros2_driver',
-        executable='ydlidar_ros2_driver_node',
-        name='ydlidar_ros2_driver_node',
-        parameters=[os.path.join(pkg_dyn, 'config', 'ydlidar.yaml')],
-        output='screen',
-    )
+        Node(
+            package='dynamixel_motors',
+            executable='x4_lidar_node',
+            name='x4_lidar_node',
+            parameters=[{
+                'port':           '/dev/ydlidar',
+                'frame_id':       'laser_frame',
+                'frequency':      7.0,
+                'inverted':       False,
+                'serial_timeout': 0.05,
+            }],
+            output='screen',
+        ),
+
 
     # 3. Driver Dynamixel → /servo{id}/state ↔ /servo{id}/command
     dynamixel_node = Node(

@@ -100,6 +100,8 @@ class CT:
     PRESENT_VELOCITY_B      = 132   # int32 — moteur B (arrière)  [FIX CT-1]
     PRESENT_VOLTAGE         = 144   # int16
     PRESENT_TEMPERATURE     = 146   # uint8
+    PRESENT_ENC_A = 150   # int32, raw encoder counts motor A
+    PRESENT_ENC_B = 154   # int32, raw encoder counts motor B
     VEL_ZONE                = 156   # uint8 (v1.9+)
     STALL_FLAG              = 157   # uint8 (v1.9+)
 
@@ -200,7 +202,10 @@ def _extract(raw: bytes, base: int, addr: int, ln: int) -> Optional[int]:
 @dataclass
 class ServoState:
     servo_id: int
-
+    present_velocity_b:  float = 0.0
+    present_current_b:   float = 0.0
+    present_enc_a: int = 0
+    present_enc_b: int = 0
     # [FIX CRIT-2] Mode commandé vs mode lu
     commanded_mode:   int  = Mode.VELOCITY
     operating_mode:   int  = Mode.VELOCITY
@@ -216,8 +221,6 @@ class ServoState:
     present_position:    float = 0.0   # deg (si mode position)
 
     # ── Moteur B (arrière) ────────────────────────────────────────────
-    present_velocity_b:  float = 0.0   # rpm — CT_NOW_VEL_B (132)  [4M-2]
-    present_current_b:   float = 0.0   # mA  (futur ACS712 moteur B)
 
     # ── Consignes ─────────────────────────────────────────────────────
     goal_velocity:    float = 0.0   # rpm moteur A
@@ -249,7 +252,8 @@ class ServoState:
 
     def update_from_raw(self, raw: bytes):
         def g(a, l): return _extract(raw, READ_START, a, l)
-
+        enc_a = g(CT.PRESENT_ENC_A, 4)   # add this
+        enc_b = g(CT.PRESENT_ENC_B, 4)   # add this
         te   = g(CT.TORQUE_ENABLE,         1)
         hw   = g(CT.HARDWARE_ERROR_STATUS,  1)
         pwm  = g(CT.PRESENT_PWM,           2)
@@ -261,6 +265,8 @@ class ServoState:
         vzn  = g(CT.VEL_ZONE,              1)
         stl  = g(CT.STALL_FLAG,            1)
 
+        if enc_a is not None: self.present_enc_a = _u2s32(enc_a)   # add
+        if enc_b is not None: self.present_enc_b = _u2s32(enc_b)   # add
         if te   is not None: self.torque_enabled     = bool(te)
         if hw   is not None: self.hardware_error     = hw
         if pwm  is not None: self.present_pwm        = Conv.pwm_to_pct(_u2s16(pwm))

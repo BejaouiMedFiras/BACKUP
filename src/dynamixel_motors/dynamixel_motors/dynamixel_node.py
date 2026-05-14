@@ -255,29 +255,28 @@ class DynamixelNode(Node):
             s   = servo.state
             msg = DynamixelState()
 
+
+
             msg.stamp               = now
             msg.servo_id            = sid
             msg.operating_mode      = s.operating_mode
             msg.torque_enabled      = s.torque_enabled
 
             # ── Moteur A (avant) ──────────────────────────────────
-            msg.present_position    = float(s.present_position)
             msg.present_velocity    = float(s.present_velocity)    # CT_NOW_VEL (128)
             msg.present_current     = float(s.present_current)
-            msg.present_pwm         = float(s.present_pwm)
             msg.present_voltage     = float(s.present_voltage)
             msg.present_temperature = int(s.present_temperature)
 
             # ── Moteur B (arrière) — [4M-B] ──────────────────────
             msg.present_velocity_b  = float(s.present_velocity_b)  # CT_NOW_VEL_B (132)
             msg.present_current_b   = float(getattr(s, 'present_current_b', 0.0))
-
+            # ── Raw encoder counts (new) ─────────────────────────
+            msg.present_encoder_a = s.present_enc_a
+            msg.present_encoder_b = s.present_enc_b
             # ── Consignes ─────────────────────────────────────────
-            msg.goal_position       = float(s.goal_position)
             msg.goal_velocity       = float(s.goal_velocity)
             msg.goal_velocity_b     = float(getattr(s, 'goal_velocity_b', 0.0))
-            msg.goal_current        = float(s.goal_current)
-            msg.goal_pwm            = float(s.goal_pwm)
 
             # ── Santé ─────────────────────────────────────────────
             msg.hardware_error      = int(s.hardware_error)

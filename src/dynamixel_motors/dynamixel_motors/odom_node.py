@@ -18,8 +18,8 @@ from tf2_ros import TransformBroadcaster
 from dynamixel_interfaces.msg import DynamixelState, DynamixelCommand
 
 # ── Robot parameters ──────────────────────────────────────────────────
-WHEEL_RADIUS_M  = 0.033
-WHEEL_BASE_M    = 0.230
+WHEEL_RADIUS_M  = 0.0325
+WHEEL_BASE_M    = 0.200
 ODOM_HZ         = 20.0
 DXL_VEL_TO_RPM  = 0.229   # 1 DXL unit = 0.229 RPM
 
@@ -27,8 +27,8 @@ LEFT_MOTOR_ID   = 1
 RIGHT_MOTOR_ID  = 2
 
 # Signs: left=+1 (forward=positive), right=-1 (mirrored mounting)
-LEFT_SIGN       = +1.0
-RIGHT_SIGN      = -1.0
+LEFT_SIGN       = -1.0
+RIGHT_SIGN      = +1.0
 
 ZERO_TICKS_THRESHOLD = 6   # 2s at 20Hz before switching to CMD fallback
 
@@ -177,10 +177,11 @@ class OdomNode(Node):
 
         # ── Compute wheel velocities ──────────────────────────────
         if self._using_cmd:
-            # CMD fallback: left_cmd/right_cmd sont déjà en RPM absolus
-            # Le signe est intégré dans l_sign côté bridge → ne pas le réappliquer
-            vl = rpm_to_mps(abs(self.left_cmd))
-            vr = rpm_to_mps(abs(self.right_cmd))
+            # CMD fallback disabled: left_cmd contains PID *output* (up to 266 rpm),
+            # not actual wheel speed — using it causes phantom odom jumps.
+            # Hold position when feedback is lost.
+            vl = 0.0
+            vr = 0.0
         else:
             rl = self.left_vel  * self.l_sign
             rr = self.right_vel * self.r_sign
